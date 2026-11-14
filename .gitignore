@@ -1,0 +1,7 @@
+work/
+.env
+*.tar
+*.jsonl
+*.sqlite
+__pycache__/
+.ipynb_checkpoints/
