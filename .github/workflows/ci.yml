@@ -1,0 +1,20 @@
+name: test
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python3 tests/test_flow.py
+      - run: pip install Pillow && python3 tests/test_flow.py
+      - name: ノートブックに実行結果が残っていないか
+        run: |
+          python3 - <<'PY'
+          import json, sys
+          nb = json.load(open("immich_caption_colab.ipynb", encoding="utf-8"))
+          bad = [i for i, c in enumerate(nb["cells"]) if c.get("outputs")]
+          sys.exit(f"実行結果が残っているセル: {bad}" if bad else 0)
+          PY
