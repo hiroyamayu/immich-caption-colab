@@ -55,6 +55,8 @@ python3 caption.py export               # 残り全部
 
 `work/in/` に `shard_00001.tar` のようなファイルができます。
 
+`IMMICH_URL` は、このスクリプトを動かす場所から届く URL にします。Immich を Tailscale などの中に置いている場合、ブラウザで開くときの URL は、サーバーの中からは届かないことがあります。そのときは、Docker のネットワークの中のアドレスを使います。
+
 ### 3. Google ドライブに送る
 
 `work/in/` の中身を、ドライブの `immich-caption/in/` に置きます。ブラウザでアップロードしても、[rclone](https://rclone.org/) を使っても構いません。

@@ -117,6 +117,12 @@ def main():
         run(work, port, "revert")
         assert ASSETS["a"]["desc"] == "" and ASSETS["b"]["desc"] == "あとから人が書いた"
         run(work, port, "status")
+
+        # 届かない URL のときは、長いエラーではなく、短い案内で止まる
+        env = {**os.environ, "IMMICH_URL": "http://no-such-host.invalid:2283", "IMMICH_API_KEY": "k", "WORK": work}
+        r = subprocess.run([sys.executable, os.path.join(ROOT, "caption.py"), "export", "--dry-run"],
+                           env=env, capture_output=True, text=True)
+        assert r.returncode != 0 and "Immich に届きません" in r.stderr and "Traceback" not in r.stderr, r.stderr
     print("OK")
 
 

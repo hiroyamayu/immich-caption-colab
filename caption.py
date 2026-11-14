@@ -56,6 +56,9 @@ def api(method, path, body=None, raw=False):
             return r.status, (b if raw else json.loads(b or b"null"))
     except urllib.error.HTTPError as e:
         return e.code, e.read()[:200].decode(errors="replace")
+    except (urllib.error.URLError, OSError) as e:    # 名前が引けない・届かない・時間切れ
+        sys.exit(f"Immich に届きません（{URL}）: {getattr(e, 'reason', e)}\n"
+                 "IMMICH_URL を確かめてください。このスクリプトを動かす場所から届く URL が必要です")
 
 
 def ledger():
