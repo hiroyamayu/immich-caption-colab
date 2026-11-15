@@ -4,9 +4,6 @@ Immich に入れた写真に、日本語の説明文をまとめて付ける仕�
 
 画像を見て説明文を作る処理は重いので、Google Colab の GPU に任せます。手元のサーバー（NAS など）がするのは、写真の取り出しと、説明文の書き込みだけです。
 
-> [!WARNING]
-> **まだ動作を確かめている途中です。**スクリプトは作り物の Immich でテストしていますが、本物の Immich と Colab で通しで動かした確認は、これからです。
-
 ## 流れ
 
 | 段階 | 場所 | やること |
@@ -55,11 +52,19 @@ python3 caption.py export               # 残り全部
 
 `work/in/` に `shard_00001.tar` のようなファイルができます。
 
-`IMMICH_URL` は、このスクリプトを動かす場所から届く URL にします。Immich を Tailscale などの中に置いている場合、ブラウザで開くときの URL は、サーバーの中からは届かないことがあります。そのときは、Docker のネットワークの中のアドレスを使います。
+`IMMICH_URL` は、このスクリプトを動かす場所から届く URL にします。Immich を Tailscale などの中に置いている場合、ブラウザで開くときの URL は、サーバーの中からは届かないことがあります（わが家がそうでした）。そのときは、Docker のネットワークの中のアドレスを使います。
+
+```bash
+# Immich のポート（2283）を持っているコンテナのアドレスを調べる
+docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' <コンテナ名>
+export IMMICH_URL=http://<出てきたアドレス>:2283
+```
+
+このアドレスは、コンテナを作り直すと変わることがあります。
 
 ### 3. Google ドライブに送る
 
-`work/in/` の中身を、ドライブの `immich-caption/in/` に置きます。ブラウザでアップロードしても、[rclone](https://rclone.org/) を使っても構いません。
+`work/in/` の中身を、ドライブの `immich-caption/in/` に置きます。ブラウザでアップロードしても、[rclone](https://rclone.org/) を使っても構いません。枚数が少ないうちは、サーバーから PC に持ってきて、ブラウザでアップロードするのが手軽です。
 
 ```bash
 rclone copy work/in gdrive:immich-caption/in
@@ -105,4 +110,11 @@ python3 tests/test_flow.py
 
 ## 動作を確かめた版
 
-（実機で確かめたあとに書きます）
+2026-11-16 に、家の NAS で、写真 85 枚を書き出し → Colab → 書き込みまで通しで動かしました。
+
+| もの | 版 |
+|---|---|
+| Immich | 3.4.1 |
+| Python（書き出し・書き込み） | 3.11.2 |
+| Pillow | 9.4.0 |
+| モデル（Colab） | Qwen/Qwen3-VL-4B-Instruct |

@@ -164,7 +164,7 @@ def cmd_export(a):
         con.commit()
         print(f"{name}: {len(ok)} 枚（読めなかったもの {bad}）")
         n += 1
-    print(f"{in_dir} を、Google ドライブの immich-caption/in/ に送ってください")
+    print(f"{in_dir} の中身を、Google ドライブの（ノートブックの DRIVE_DIR の）in/ フォルダーに送ってください")
 
 
 # ---------------------------------------------------------------- import
